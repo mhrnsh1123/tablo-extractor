@@ -116,8 +116,8 @@ input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px so
         <div class="f"><span>درصد تخفیف</span><div class="stepper"><button type="button" id="dUp" aria-label="بیشتر">+</button><input type="number" id="disc" value="70" min="0" max="100" step="1" aria-label="درصد تخفیف"><button type="button" id="dDn" aria-label="کمتر">−</button></div></div>
         <label class="f">واحد مبلغ در اکسل<select id="unit"><option value="rial">ریال</option><option value="toman">تومان</option></select></label>
       </div>
-      <div class="f" style="margin-top:12px"><span>مبلغ اضافه روی تعرفه‌ی تخفیف‌خورده</span>
-        <div class="seg" id="extra"><button type="button" data-v="0">بدون مبلغ اضافه</button><button type="button" data-v="10000000">+ ۱۰ میلیون تومان</button><button type="button" data-v="20000000">+ ۲۰ میلیون تومان</button></div>
+      <div class="f" style="margin-top:12px"><span>تخفیف بیشتر (بعد از درصد، از مبلغ کم می‌شود)</span>
+        <div class="seg" id="extra"><button type="button" data-v="0">فقط درصد</button><button type="button" data-v="10000000">− ۱۰ میلیون تومان</button><button type="button" data-v="20000000">− ۲۰ میلیون تومان</button></div>
       </div>
       <div class="formula" id="formula"></div>
     </div>
@@ -212,11 +212,11 @@ $('disc').oninput=refreshSoon;
 // قیمت‌ها (PDF به تومان است)
 const mult=()=>$('unit').value==='rial'?10:1;
 const priceOf=p=>p==null?null:p*mult();
-const discOf=base=>base==null?null:(Math.round(base*(100-discV())/100)+extraV())*mult(); // ورودی: تعرفه‌ی PDF به تومان؛ خروجی: به واحد انتخاب‌شده
+const discOf=base=>base==null?null:Math.max(0,Math.round(base*(100-discV())/100)-extraV())*mult(); // ورودی: تعرفه‌ی PDF به تومان؛ خروجی: به واحد انتخاب‌شده
 function updFormula(){
   const ex=extraV(); const u=$('unit').value==='rial'?'ریال':'تومان';
   const sample=800000000;
-  $('formula').innerHTML=`<b>${faN(discV())}٪ تخفیف${ex?` + ${faN(ex/1e6)} میلیون تومان`:''}</b> — مثلاً تعرفه‌ی ${faM(sample)} تومان ← ${faM(discOf(sample)/mult())} تومان${u==='ریال'?` (${faM(discOf(sample))} ریال در اکسل)`:''}`;
+  $('formula').innerHTML=`<b>${faN(discV())}٪ تخفیف${ex?` و ${faN(ex/1e6)} میلیون تومان کمتر`:''}</b> — مثلاً تعرفه‌ی ${faM(sample)} تومان ← ${faM(discOf(sample)/mult())} تومان${u==='ریال'?` (${faM(discOf(sample))} ریال در اکسل)`:''}`;
 }
 
 // صفحه‌ها
