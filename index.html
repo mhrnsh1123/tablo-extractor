@@ -46,7 +46,8 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 select,input[type=number]{font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
 select:disabled{opacity:.5}
 input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px solid #14a99c66;outline-offset:1px}
-.dsel{display:grid;grid-template-columns:62px minmax(0,1fr) 76px;gap:6px}
+.dates{display:grid;gap:10px}.dates .f{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:8px}
+.dsel{display:grid;grid-template-columns:70px minmax(0,1fr) 84px;gap:6px}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--bg)}
 .drop:hover,.drop.on{border-color:var(--tq);background:var(--tq2)}
 .drop b{display:block;font-size:15px}
@@ -89,7 +90,7 @@ input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px so
     </div>
     <div class="step">
       <h2><i>۲</i>بازه‌ی تاریخ اکران</h2>
-      <div class="two">
+      <div class="dates">
         <div class="f"><span>از تاریخ</span><div class="dsel" id="from"><select aria-label="روز"></select><select aria-label="ماه"></select><select aria-label="سال"></select></div></div>
         <div class="f"><span>تا تاریخ</span><div class="dsel" id="to"><select aria-label="روز"></select><select aria-label="ماه"></select><select aria-label="سال"></select></div></div>
       </div>
@@ -102,7 +103,7 @@ input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px so
       <h2><i>۳</i>صفحه‌های PDF</h2>
       <div class="two">
         <label class="f">کدام صفحه‌ها؟<select id="pmode"><option value="all">همه‌ی صفحه‌ها</option><option value="first">فقط صفحه‌های اول</option><option value="last">فقط صفحه‌های آخر</option></select></label>
-        <label class="f">چند صفحه؟<select id="pn" disabled><option>اول PDF را بارگذاری کنید</option></select></label>
+        <label class="f">چند صفحه؟<select id="pn" disabled><option>—</option></select></label>
       </div>
       <div class="hint" id="phint"></div>
     </div>
