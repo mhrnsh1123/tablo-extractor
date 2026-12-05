@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13265c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>استخراج تابلوهای تبلیغاتی</title>
+<style>
+/* VOICE: آرام و کاری؛ ابزار روزمره دفتر
+   IDEA: برگه‌ی سفارش اکران — یک فرم ساده و جدول نتیجه
+   PICTURE: خود ابزار: فرم بالا، جدول پیش‌نمایش زیرش
+   COLOUR and TYPE: سورمه‌ای عمیق + سفید، زرد برای سرستون‌ها مثل فایل اکسل؛ Vazirmatn / Tahoma
+   LAYOUT: یک ستون، حداکثر 1240px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0d1424);--card:light-dark(#fff,#16203a);--ink:light-dark(#14203d,#e8ecf6);--mut:light-dark(#5b6683,#9aa6c4);--navy:#13265c;--line:light-dark(#dde2ee,#2a3658);--yel:#ffe45c;--ok:#1d7a46;--bad:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,"B Nazanin",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:28px max(5vw,16px) 70px}
+header h1{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.2}
+header p{margin:8px 0 0;opacity:.85;max-width:70ch}
+main{max-width:1240px;margin:-48px auto 40px;padding:0 max(3vw,12px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 6px 24px #0b1a4014}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:18px}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+input[type=text],input[type=number],select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;direction:ltr;text-align:center}
+input:focus,select:focus,button:focus-visible{outline:3px solid #5b8cff66;outline-offset:1px}
+.dsel{display:grid;grid-template-columns:64px minmax(0,1fr) 78px;gap:6px}.dsel select{padding:10px 4px;direction:rtl}
+.grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop.on{border-color:#5b8cff;background:#5b8cff14}
+.drop b{display:block;font-size:18px;color:var(--ink)}
+.drop span{color:var(--mut);font-size:14px}
+.checks{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:15px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.checks input{width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 22px;border-radius:10px;border:0;cursor:pointer;background:var(--navy);color:#fff}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{font-size:14px;color:var(--mut)}.msg.err{color:var(--bad)}
+</style>
+<header>
+  <h1>استخراج تابلوهای آزاد از لیست PDF</h1>
+  <p>فایل PDF لیست تابلوها را بارگذاری کنید، بازه‌ی تاریخ اکران را بدهید و فایل اکسل را با همان قالب همیشگی تحویل بگیرید. همه‌چیز روی همین دستگاه انجام می‌شود و فایل‌ها جایی فرستاده نمی‌شوند. بعد از اولین بار، بدون اینترنت هم کار می‌کند.</p>
+</header>
+<main>
+<section class="card">
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <b id="dropT">فایل PDF را اینجا رها کنید یا کلیک کنید</b>
+    <span id="dropS">لیست تابلوهای تبلیغاتی (همان قالب آینده)</span>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+  </div>
+  <div class="grid">
+    <div class="f"><span>از تاریخ اکران</span><div class="dsel" id="from"><select aria-label="روز"></select><select aria-label="ماه"></select><select aria-label="سال"></select></div></div>
+    <div class="f"><span>تا تاریخ اکران</span><div class="dsel" id="to"><select aria-label="روز"></select><select aria-label="ماه"></select><select aria-label="سال"></select></div></div>
+    <label class="f">واحد مبلغ در اکسل<select id="unit"><option value="rial">ریال (تعرفه × ۱۰)</option><option value="toman">تومان (همان عدد PDF)</option></select></label>
+    <label class="f">درصد تخفیف<input type="number" id="disc" value="70" min="0" max="100" step="1"></label>
+    <label class="f">فونت فایل اکسل<select id="font"><option value="B Nazanin">B Nazanin (مثل فایل نمونه)</option><option value="Tahoma">Tahoma (روی همه‌ی ویندوزها هست)</option><option value="Vazirmatn">Vazirmatn</option><option value="Arial">Arial</option></select></label>
+  </div>
+  <div class="checks">
+    <label><input type="checkbox" id="incFree" checked> تابلوهای «آزاد» هم بیاید</label>
+    <label><input type="checkbox" id="incAsk"> تابلوهای «استعلام» هم بیاید</label>
+    <label><input type="checkbox" id="addDir" checked> جهت مسیر به آخر آدرس اضافه شود</label>
+  </div>
+  <div class="row">
+    <button id="go" disabled>استخراج</button>
+    <button id="dl" class="sec" disabled>دانلود اکسل</button>
+    <button id="inst" class="sec" hidden>نصب برنامه</button>
+    <span class="msg" id="msg"></span>
+  </div>
+</section>
+<style>
+#res{margin-top:22px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-bottom:12px}
+.sum strong{font-size:28px;color:var(--ink)}
+.sum span{color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th{background:var(--yel);color:#1b1b1b;font-weight:700;padding:9px 10px;position:sticky;top:0}
+td{padding:7px 10px;border-top:1px solid var(--line);text-align:center}
+td.a{text-align:right;white-space:normal;min-width:260px}
+td.n{direction:ltr;font-variant-numeric:tabular-nums}
+tr.off td{opacity:.4;text-decoration:line-through}
+td a{color:#3a6df0}
+.st{font-size:12px;padding:2px 8px;border-radius:20px;background:#1d7a4622;color:var(--ok)}
+</style>
+<section id="res" hidden>
+  <div class="sum"><strong id="cnt">0</strong><span id="cntT">تابلو در بازه</span><span>برای حذف یک ردیف از خروجی، تیک آن را بردارید.</span></div>
+  <div class="scroll"><table><thead><tr><th>✓</th><th>ردیف</th><th>آدرس</th><th>کد</th><th>نوع</th><th>ابعاد</th><th>تاریخ اکران</th><th>نقشه</th><th>تعرفه ماهانه</th><th>با تخفیف</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+</main>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/exceljs.min.js"></script>
+<script src="parser.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+let pdfBytes=null, pdfName='', all=[], picked=[];
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const faN=n=>n.toLocaleString('fa-IR',{useGrouping:false});
+const pad=n=>String(n).padStart(2,'0');
+function todayJ(){ try{ const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()); const g=t=>+p.find(x=>x.type===t).value; return {y:g('year'),m:g('month'),d:g('day')}; }catch(e){ return {y:1405,m:9,d:1}; } }
+function daysIn(y,m){ return m<=6?31:(m<=11?30:(isLeapJ(y)?30:29)); }
+function isLeapJ(y){ const r=[1,5,9,13,17,22,26,30]; return r.includes(y%33); }
+function setupDate(id,val){
+  const [ds,ms,ys]=$(id).querySelectorAll('select'); const T=todayJ();
+  for(let y=T.y-1;y<=T.y+2;y++) ys.add(new Option(faN(y),y));
+  MONTHS.forEach((n,i)=>ms.add(new Option(faN(i+1)+' - '+n,i+1)));
+  const fillDays=()=>{ const keep=+ds.value||val.d; const n=daysIn(+ys.value,+ms.value); ds.innerHTML=''; for(let d=1;d<=n;d++) ds.add(new Option(faN(d),d)); ds.value=Math.min(keep,n); };
+  ys.value=val.y; ms.value=val.m; fillDays(); ds.value=Math.min(val.d,daysIn(val.y,val.m));
+  ys.onchange=ms.onchange=()=>{ fillDays(); onDateChange(); }; ds.onchange=onDateChange;
+}
+function getDate(id){ const [ds,ms,ys]=$(id).querySelectorAll('select'); return {y:+ys.value,m:+ms.value,d:+ds.value}; }
+const dkey=v=>v.y*10000+v.m*100+v.d, dtxt=v=>`${v.y}/${pad(v.m)}/${pad(v.d)}`;
+function onDateChange(){ if(all.length) $('go').click(); }
+let saved={}; try{ saved=JSON.parse(localStorage.getItem('tb_set')||'{}'); }catch(e){}
+const T0=todayJ(); const plus3={y:T0.m+3>12?T0.y+1:T0.y, m:(T0.m+2)%12+1, d:T0.d};
+setupDate('from', saved.from||T0); setupDate('to', saved.to||plus3);
+if(saved.disc!=null) $('disc').value=saved.disc; if(saved.unit) $('unit').value=saved.unit; if(saved.font) $('font').value=saved.font;
+const setMsg=(t,err)=>{ $('msg').textContent=t; $('msg').className='msg'+(err?' err':''); };
+
+function parseInputDate(s){
+  s=normDigits(String(s||'')).trim().replace(/[-.\s]/g,'/');
+  const m=s.match(/^(1[34]\d\d)\/(\d{1,2})\/(\d{1,2})$/); if(!m) return null;
+  const mo=+m[2], d=+m[3]; if(mo<1||mo>12||d<1||d>31) return null;
+  return +m[1]*10000+mo*100+d;
+}
+function takeFile(f){
+  if(!f) return; if(!/pdf$/i.test(f.name)&&f.type!=='application/pdf'){ setMsg('این فایل PDF نیست.',true); return; }
+  const r=new FileReader(); r.onload=()=>{ pdfBytes=new Uint8Array(r.result); pdfName=f.name; all=[]; $('dropT').textContent=f.name; $('dropS').textContent='برای عوض کردن فایل دوباره کلیک کنید'; $('go').disabled=false; setMsg('فایل آماده است. بازه‌ی تاریخ را انتخاب کنید و «استخراج» را بزنید.'); }; r.readAsArrayBuffer(f);
+}
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();} };
+$('file').onchange=e=>takeFile(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on');};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');takeFile(e.dataTransfer.files[0]);};
+
+function priceOf(p){ if(p==null) return null; return $('unit').value==='rial'? p*10 : p; }
+function discOf(p){ const d=Math.min(100,Math.max(0,parseFloat($('disc').value)||0)); return p==null?null:Math.round(p*(100-d)/100); }
+const fmt=n=>n==null?'':n.toLocaleString('en-US');
+
+$('go').onclick=async()=>{
+  if(!pdfBytes){ setMsg('اول فایل PDF را بارگذاری کنید.',true); return; }
+  const F=getDate('from'), Tt=getDate('to'); const f=dkey(F), t=dkey(Tt);
+  if(f>t){ setMsg('«از تاریخ» بعد از «تا تاریخ» است.',true); $('res').hidden=true; $('dl').disabled=true; return; }
+  try{ localStorage.setItem('tb_set',JSON.stringify({from:F,to:Tt,disc:$('disc').value,unit:$('unit').value,font:$('font').value})); }catch(e){}
+  $('go').disabled=true;
+  try{
+    if(!all.length) all=await parsePdf(pdfjsLib, pdfBytes.slice(), (p,n)=>setMsg(`در حال خواندن صفحه ${p} از ${n}…`));
+  }catch(err){ setMsg('خواندن PDF ممکن نشد: '+err.message,true); $('go').disabled=false; return; }
+  $('go').disabled=false;
+  if(!all.length){ setMsg('هیچ ردیف تابلویی در این PDF پیدا نشد. ممکن است قالب فایل فرق داشته باشد.',true); return; }
+  const seen=new Set();
+  picked=all.map(r=>({...r, st:parseStatus(r.status)})).filter(r=>{
+    const k=r.code+'|'+r.page; if(seen.has(k)) return false; seen.add(k);
+    if(r.st.kind==='date') return r.st.key>=f && r.st.key<=t;
+    if(r.st.kind==='free') return $('incFree').checked;
+    if(r.st.kind==='ask') return $('incAsk').checked;
+    return false;
+  }).sort((a,b)=>(+a.code)-(+b.code)).map(r=>({...r,on:true}));
+  render();
+  setMsg(`${all.length} تابلو در PDF خوانده شد.`);
+};
+['incFree','incAsk','addDir','unit','disc','font'].forEach(id=>$(id).addEventListener('change',()=>{ if(all.length) $('go').click(); }));
+
+function addrOf(r){ let a=standardize(r.addr); if($('addDir').checked && r.dir && !a.includes(r.dir)) a+= '، '+r.dir; return a; }
+function render(){
+  $('res').hidden=false;
+  const n=picked.filter(r=>r.on).length;
+  $('cnt').textContent=n.toLocaleString('fa-IR'); $('cntT').textContent=`تابلو از ${dtxt(getDate('from'))} تا ${dtxt(getDate('to'))}`;
+  let i=0;
+  $('tb').innerHTML=picked.map((r,k)=>{ const p=priceOf(r.price!=null?parsePrice(r.price):null); return `<tr class="${r.on?'':'off'}"><td><input type="checkbox" data-k="${k}" ${r.on?'checked':''} aria-label="انتخاب"></td><td>${r.on?++i:''}</td><td class="a">${esc(addrOf(r))}</td><td>${esc(r.code)}</td><td>${esc(r.type)}</td><td class="n">${esc(parseSize(r.size))}</td><td>${r.st.kind==='date'?`<span class="n">${esc(r.st.text)}</span>`:`<span class="st">${esc(r.st.text)}</span>`}</td><td>${r.map?`<a href="${esc(r.map)}" target="_blank" rel="noopener">نقشه</a>`:''}</td><td class="n">${fmt(p)}</td><td class="n">${fmt(discOf(p))}</td></tr>`; }).join('');
+  $('dl').disabled=!n;
+}
+$('tb').addEventListener('change',e=>{ const k=e.target.dataset.k; if(k==null) return; picked[k].on=e.target.checked; render(); });
+
+$('dl').onclick=async()=>{
+  const rows=picked.filter(r=>r.on); if(!rows.length) return;
+  const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Sheet1',{views:[{rightToLeft:true}]});
+  ws.columns=[5.2,55.1,7,12.9,12,12.8,42.2,23.3,21.1].map(w=>({width:w}));
+  const FONT=$('font').value;
+  const unitTxt=$('unit').value==='rial'?'ريال':'تومان';
+  const numFmt=`#,##0"${unitTxt}";[Red]#,##0"${unitTxt}"`;
+  const thin={style:'thin'}, med={style:'medium'};
+  const head=['ردیف','آدرس','کد','نوع تابلو','ابعاد','تاریخ اکران','جانمایی','تعرفه ماهیانه','تعرفه با تخفیف'];
+  const hr=ws.addRow(head); hr.height=21;
+  hr.eachCell((c,i)=>{ c.font={name:FONT,size:12,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF00'}}; c.alignment={horizontal:'center',vertical:'middle'}; c.border={top:thin,bottom:thin,left:(i===1||i===8)?med:thin,right:thin}; });
+  rows.forEach((r,idx)=>{
+    const p=priceOf(r.price!=null?parsePrice(r.price):null);
+    const row=ws.addRow([idx+1, addrOf(r), isNaN(+r.code)?r.code:+r.code, r.type, parseSize(r.size), r.st.text, r.map||'', p, discOf(p)]);
+    row.height=20.4;
+    row.eachCell({includeEmpty:true},(c,i)=>{
+      c.font={name:FONT,size:i===2?11:(i>=8?8:(i===1?12:11)),bold:true};
+      c.alignment={horizontal:i===2?'right':'center',vertical:'middle'};
+      c.border={top:thin,bottom:thin,left:(i===1||i===8)?med:thin,right:thin};
+      if(i>=8){ c.numFmt=numFmt; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFCDC9'}}; }
+    });
+    if(r.map){ const g=row.getCell(7); g.value={text:r.map,hyperlink:r.map}; g.font={name:'Calibri',size:11,color:{argb:'FF0563C1'},underline:true}; }
+  });
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`تابلوها ${dtxt(getDate('from')).replace(/\//g,'-')} تا ${dtxt(getDate('to')).replace(/\//g,'-')}.xlsx`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+  setMsg('فایل اکسل ساخته شد.');
+};
+}
+</script>
+<script>
+{
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+let deferred=null; const b=document.getElementById('inst');
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; b.hidden=false; });
+b.onclick=async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred=null; b.hidden=true; };
+window.addEventListener('appinstalled',()=>{ b.hidden=true; });
+}
+</script>
+</body>
+</html>
