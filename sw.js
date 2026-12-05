@@ -1,6 +1,6 @@
 // نسخه را با هر تغییر فایل‌ها یکی بالا ببرید تا گوشی‌ها نسخه‌ی جدید را بگیرند
-const CACHE = 'tablo-v14';
-const FILES = ['./','index.html','parser.js','manifest.webmanifest','lib/pdf.min.js','lib/pdf.worker.min.js','lib/exceljs.min.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
+const CACHE = 'tablo-v15';
+const FILES = ['./','index.html','parser.js','manifest.webmanifest','lib/pdf.min.js','lib/pdf.worker.min.js','lib/exceljs.min.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','fonts/Vazirmatn-Regular.woff2','fonts/Vazirmatn-Bold.woff2'];
 self.addEventListener('install', e => {
   // cache:'reload' تا نسخه‌ی تازه از سرور گرفته شود، نه کپی قدیمی مرورگر
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(new Request(f, {cache: 'reload'})).then(r => { if (!r.ok) throw new Error(f); return c.put(f, r); })))).then(() => self.skipWaiting()));
