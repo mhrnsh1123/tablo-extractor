@@ -103,7 +103,7 @@ input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px so
       <h2><i>۳</i>صفحه‌های PDF</h2>
       <div class="two">
         <label class="f">کدام صفحه‌ها؟<select id="pmode"><option value="all">همه‌ی صفحه‌ها</option><option value="first">فقط صفحه‌های اول</option><option value="last">فقط صفحه‌های آخر</option></select></label>
-        <label class="f">چند صفحه؟<select id="pn" disabled><option>—</option></select></label>
+        <label class="f">چند صفحه؟<select id="pn"></select></label>
       </div>
       <div class="hint" id="phint"></div>
     </div>
@@ -217,17 +217,19 @@ function updFormula(){
 }
 
 // صفحه‌ها
-function pageRange(){ const m=$('pmode').value, n=+$('pn').value||1; if(!NP||m==='all') return [1,NP||9999]; return m==='first'?[1,Math.min(n,NP)]:[Math.max(1,NP-n+1),NP]; }
+let TP=[]; // صفحه‌هایی که تابلو دارند (جلد و راهنما حساب نمی‌شوند)
+function pageRange(){ const m=$('pmode').value, n=Math.min(+$('pn').value||1,TP.length||1); if(!TP.length||m==='all') return [1,9999]; const s=m==='first'?TP.slice(0,n):TP.slice(-n); return [s[0],s[s.length-1]]; }
 function fillPages(){
-  const sel=$('pn'); sel.innerHTML='';
-  for(let i=1;i<=NP;i++) sel.add(new Option(faN(i)+' صفحه',i));
-  sel.value=Math.min(saved.pn||Math.ceil(NP/2),NP);
+  const sel=$('pn'); const keep=+sel.value||saved.pn||2; const max=TP.length||30; sel.innerHTML='';
+  for(let i=1;i<=max;i++) sel.add(new Option(faN(i)+' صفحه',i));
+  sel.value=Math.min(keep,max);
 }
+fillPages();
 function updPages(){
-  const m=$('pmode').value; $('pn').disabled=!NP||m==='all';
-  if(!NP){ $('phint').textContent=''; return; }
+  const m=$('pmode').value; $('pn').disabled=m==='all';
+  if(!NP){ $('phint').textContent=m==='all'?'':`${faN(+$('pn').value)} صفحه‌ی ${m==='first'?'اول':'آخر'} لیست تابلوها؛ شماره‌ی دقیق صفحه‌ها بعد از بارگذاری PDF نشان داده می‌شود.`; return; }
   const [a,b]=pageRange(); const c=all.filter(r=>r.page>=a&&r.page<=b).length;
-  $('phint').textContent=m==='all'?`کل فایل: ${faN(NP)} صفحه و ${faN(all.length)} تابلو`:`یعنی صفحه‌ی ${faN(a)} تا ${faN(b)} — ${faN(c)} تابلو در این صفحه‌ها`;
+  $('phint').textContent=m==='all'?`کل فایل: ${faN(TP.length)} صفحه‌ی تابلو (از ${faN(NP)} صفحه) و ${faN(all.length)} تابلو`:`یعنی صفحه‌ی ${faN(a)} تا ${faN(b)} PDF — ${faN(c)} تابلو در این صفحه‌ها (صفحه‌های جلد و راهنما حساب نمی‌شوند)`;
 }
 $('pmode').onchange=refresh; $('pn').onchange=refresh;
 ['incFree','incAsk','addDir','unit','font'].forEach(id=>$(id).addEventListener('change',refresh));
@@ -240,10 +242,10 @@ async function takeFile(f){
   try{
     pdfBytes=new Uint8Array(await f.arrayBuffer());
     all=await parsePdf(pdfjsLib, pdfBytes.slice(), (p,n)=>setMsg(`در حال خواندن صفحه‌ی ${faN(p)} از ${faN(n)}…`));
-    NP=all.numPages||0; fillPages();
+    NP=all.numPages||0; TP=[...new Set(all.map(r=>r.page))].sort((a,b)=>a-b); fillPages();
     if(!all.length){ setMsg('هیچ تابلویی در این PDF پیدا نشد؛ ممکن است قالب فایل فرق داشته باشد.',true); }
     else { $('fhint').textContent=`${faN(all.length)} تابلو در ${faN(NP)} صفحه خوانده شد.`; setMsg(''); }
-  }catch(err){ setMsg('خواندن PDF ممکن نشد: '+err.message,true); all=[]; NP=0; }
+  }catch(err){ setMsg('خواندن PDF ممکن نشد: '+err.message,true); all=[]; NP=0; TP=[]; }
   busy=false; refresh();
 }
 const drop=$('drop');
