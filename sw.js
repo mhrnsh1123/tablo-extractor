@@ -1,5 +1,5 @@
 // نسخه را با هر تغییر فایل‌ها یکی بالا ببرید تا گوشی‌ها نسخه‌ی جدید را بگیرند
-const CACHE = 'tablo-v2';
+const CACHE = 'tablo-v3';
 const FILES = ['./','index.html','parser.js','manifest.webmanifest','lib/pdf.min.js','lib/pdf.worker.min.js','lib/exceljs.min.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -39,6 +39,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #5b8cff66;outlin
 .drop.on{border-color:#5b8cff;background:#5b8cff14}
 .drop b{display:block;font-size:18px;color:var(--ink)}
 .drop span{color:var(--mut);font-size:14px}
+.pages{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-top:16px}.pages label{min-width:200px}#phint{padding-bottom:12px}
 .checks{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:15px}
 .checks label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
 .checks input{width:18px;height:18px}
@@ -65,6 +66,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <label class="f">واحد مبلغ در اکسل<select id="unit"><option value="rial">ریال (تعرفه × ۱۰)</option><option value="toman">تومان (همان عدد PDF)</option></select></label>
     <label class="f">درصد تخفیف<input type="number" id="disc" value="70" min="0" max="100" step="1"></label>
     <label class="f">فونت فایل اکسل<select id="font"><option value="B Nazanin">B Nazanin (مثل فایل نمونه)</option><option value="Tahoma">Tahoma (روی همه‌ی ویندوزها هست)</option><option value="Vazirmatn">Vazirmatn</option><option value="Arial">Arial</option></select></label>
+  </div>
+  <div class="pages">
+    <label class="f">کدام صفحه‌های PDF؟<select id="pmode"><option value="all">همه‌ی صفحه‌ها</option><option value="first">فقط صفحه‌های اول</option><option value="last">فقط صفحه‌های آخر</option></select></label>
+    <label class="f" id="pnWrap" hidden>چند صفحه؟<select id="pn"></select></label>
+    <span class="msg" id="phint"></span>
   </div>
   <div class="checks">
     <label><input type="checkbox" id="incFree" checked> تابلوهای «آزاد» هم بیاید</label>
@@ -95,7 +101,7 @@ td a{color:#3a6df0}
 </style>
 <section id="res" hidden>
   <div class="sum"><strong id="cnt">0</strong><span id="cntT">تابلو در بازه</span><span>برای حذف یک ردیف از خروجی، تیک آن را بردارید.</span></div>
-  <div class="scroll"><table><thead><tr><th>✓</th><th>ردیف</th><th>آدرس</th><th>کد</th><th>نوع</th><th>ابعاد</th><th>تاریخ اکران</th><th>نقشه</th><th>تعرفه ماهانه</th><th>با تخفیف</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>✓</th><th>ردیف</th><th>آدرس</th><th>کد</th><th>صفحه</th><th>نوع</th><th>ابعاد</th><th>تاریخ اکران</th><th>نقشه</th><th>تعرفه ماهانه</th><th>با تخفیف</th></tr></thead><tbody id="tb"></tbody></table></div>
 </section>
 </main>
 <script src="lib/pdf.min.js"></script>
@@ -123,10 +129,26 @@ function setupDate(id,val){
 }
 function getDate(id){ const [ds,ms,ys]=$(id).querySelectorAll('select'); return {y:+ys.value,m:+ms.value,d:+ds.value}; }
 const dkey=v=>v.y*10000+v.m*100+v.d, dtxt=v=>`${v.y}/${pad(v.m)}/${pad(v.d)}`;
+let NP=0;
+function pageRange(){ const m=$('pmode').value, n=+$('pn').value||1; if(!NP||m==='all') return [1,NP||9999]; return m==='first'?[1,Math.min(n,NP)]:[Math.max(1,NP-n+1),NP]; }
+function fillPages(){
+  const keep=+$('pn').value; $('pn').innerHTML='';
+  for(let i=1;i<=NP;i++) $('pn').add(new Option(faN(i)+' صفحه',i));
+  $('pn').value=Math.min(keep||saved.pn||Math.ceil(NP/2),NP); updHint();
+}
+function updHint(){
+  $('pnWrap').hidden=$('pmode').value==='all';
+  if(!NP){ $('phint').textContent=$('pmode').value==='all'?'':'بعد از بارگذاری PDF تعداد صفحه‌ها مشخص می‌شود.'; return; }
+  const [a,b]=pageRange(); const c=all.filter(r=>r.page>=a&&r.page<=b).length;
+  $('phint').textContent=$('pmode').value==='all'?`کل فایل: ${faN(NP)} صفحه، ${faN(all.length)} تابلو`:`یعنی صفحه‌ی ${faN(a)} تا ${faN(b)} (${faN(c)} تابلو در این صفحه‌ها)`;
+}
+$('pmode').onchange=()=>{ updHint(); if(all.length) $('go').click(); };
+$('pn').onchange=()=>{ updHint(); if(all.length) $('go').click(); };
 function onDateChange(){ if(all.length) $('go').click(); }
 let saved={}; try{ saved=JSON.parse(localStorage.getItem('tb_set')||'{}'); }catch(e){}
 const T0=todayJ(); const plus3={y:T0.m+3>12?T0.y+1:T0.y, m:(T0.m+2)%12+1, d:T0.d};
 setupDate('from', saved.from||T0); setupDate('to', saved.to||plus3);
+if(saved.pmode) $('pmode').value=saved.pmode; updHint();
 if(saved.disc!=null) $('disc').value=saved.disc; if(saved.unit) $('unit').value=saved.unit; if(saved.font) $('font').value=saved.font;
 const setMsg=(t,err)=>{ $('msg').textContent=t; $('msg').className='msg'+(err?' err':''); };
 
@@ -138,7 +160,7 @@ function parseInputDate(s){
 }
 function takeFile(f){
   if(!f) return; if(!/pdf$/i.test(f.name)&&f.type!=='application/pdf'){ setMsg('این فایل PDF نیست.',true); return; }
-  const r=new FileReader(); r.onload=()=>{ pdfBytes=new Uint8Array(r.result); pdfName=f.name; all=[]; $('dropT').textContent=f.name; $('dropS').textContent='برای عوض کردن فایل دوباره کلیک کنید'; $('go').disabled=false; setMsg('فایل آماده است. بازه‌ی تاریخ را انتخاب کنید و «استخراج» را بزنید.'); }; r.readAsArrayBuffer(f);
+  const r=new FileReader(); r.onload=()=>{ pdfBytes=new Uint8Array(r.result); pdfName=f.name; all=[]; NP=0; updHint(); $('dropT').textContent=f.name; $('dropS').textContent='برای عوض کردن فایل دوباره کلیک کنید'; $('go').disabled=false; setMsg('فایل آماده است. بازه‌ی تاریخ را انتخاب کنید و «استخراج» را بزنید.'); }; r.readAsArrayBuffer(f);
 }
 const drop=$('drop');
 drop.onclick=()=>$('file').click();
@@ -156,16 +178,18 @@ $('go').onclick=async()=>{
   if(!pdfBytes){ setMsg('اول فایل PDF را بارگذاری کنید.',true); return; }
   const F=getDate('from'), Tt=getDate('to'); const f=dkey(F), t=dkey(Tt);
   if(f>t){ setMsg('«از تاریخ» بعد از «تا تاریخ» است.',true); $('res').hidden=true; $('dl').disabled=true; return; }
-  try{ localStorage.setItem('tb_set',JSON.stringify({from:F,to:Tt,disc:$('disc').value,unit:$('unit').value,font:$('font').value})); }catch(e){}
+  try{ localStorage.setItem('tb_set',JSON.stringify({pmode:$('pmode').value,pn:+$('pn').value,from:F,to:Tt,disc:$('disc').value,unit:$('unit').value,font:$('font').value})); }catch(e){}
   $('go').disabled=true;
   try{
     if(!all.length) all=await parsePdf(pdfjsLib, pdfBytes.slice(), (p,n)=>setMsg(`در حال خواندن صفحه ${p} از ${n}…`));
   }catch(err){ setMsg('خواندن PDF ممکن نشد: '+err.message,true); $('go').disabled=false; return; }
   $('go').disabled=false;
+  if(all.numPages && all.numPages!==NP){ NP=all.numPages; fillPages(); }
   if(!all.length){ setMsg('هیچ ردیف تابلویی در این PDF پیدا نشد. ممکن است قالب فایل فرق داشته باشد.',true); return; }
   const seen=new Set();
   picked=all.map(r=>({...r, st:parseStatus(r.status)})).filter(r=>{
     const k=r.code+'|'+r.page; if(seen.has(k)) return false; seen.add(k);
+    const [pa,pb]=pageRange(); if(r.page<pa||r.page>pb) return false;
     if(r.st.kind==='date') return r.st.key>=f && r.st.key<=t;
     if(r.st.kind==='free') return $('incFree').checked;
     if(r.st.kind==='ask') return $('incAsk').checked;
@@ -180,9 +204,9 @@ function addrOf(r){ let a=standardize(r.addr); if($('addDir').checked && r.dir &
 function render(){
   $('res').hidden=false;
   const n=picked.filter(r=>r.on).length;
-  $('cnt').textContent=n.toLocaleString('fa-IR'); $('cntT').textContent=`تابلو از ${dtxt(getDate('from'))} تا ${dtxt(getDate('to'))}`;
+  $('cnt').textContent=n.toLocaleString('fa-IR'); { const [a,b]=pageRange(); $('cntT').textContent=`تابلو از ${dtxt(getDate('from'))} تا ${dtxt(getDate('to'))}`+($('pmode').value==='all'?'':` — صفحه‌ی ${faN(a)} تا ${faN(b)}`); }
   let i=0;
-  $('tb').innerHTML=picked.map((r,k)=>{ const p=priceOf(r.price!=null?parsePrice(r.price):null); return `<tr class="${r.on?'':'off'}"><td><input type="checkbox" data-k="${k}" ${r.on?'checked':''} aria-label="انتخاب"></td><td>${r.on?++i:''}</td><td class="a">${esc(addrOf(r))}</td><td>${esc(r.code)}</td><td>${esc(r.type)}</td><td class="n">${esc(parseSize(r.size))}</td><td>${r.st.kind==='date'?`<span class="n">${esc(r.st.text)}</span>`:`<span class="st">${esc(r.st.text)}</span>`}</td><td>${r.map?`<a href="${esc(r.map)}" target="_blank" rel="noopener">نقشه</a>`:''}</td><td class="n">${fmt(p)}</td><td class="n">${fmt(discOf(p))}</td></tr>`; }).join('');
+  $('tb').innerHTML=picked.map((r,k)=>{ const p=priceOf(r.price!=null?parsePrice(r.price):null); return `<tr class="${r.on?'':'off'}"><td><input type="checkbox" data-k="${k}" ${r.on?'checked':''} aria-label="انتخاب"></td><td>${r.on?++i:''}</td><td class="a">${esc(addrOf(r))}</td><td>${esc(r.code)}</td><td>${faN(r.page)}</td><td>${esc(r.type)}</td><td class="n">${esc(parseSize(r.size))}</td><td>${r.st.kind==='date'?`<span class="n">${esc(r.st.text)}</span>`:`<span class="st">${esc(r.st.text)}</span>`}</td><td>${r.map?`<a href="${esc(r.map)}" target="_blank" rel="noopener">نقشه</a>`:''}</td><td class="n">${fmt(p)}</td><td class="n">${fmt(discOf(p))}</td></tr>`; }).join('');
   $('dl').disabled=!n;
 }
 $('tb').addEventListener('change',e=>{ const k=e.target.dataset.k; if(k==null) return; picked[k].on=e.target.checked; render(); });

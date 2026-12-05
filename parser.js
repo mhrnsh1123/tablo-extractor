@@ -124,6 +124,7 @@ async function parsePdf(pdfjs, data, onProgress){
       });
     }
   }
+  rows.numPages = doc.numPages;
   return rows;
 }
 const TYPES=['عرشه پل','بیلبورد','روفوژ','رفوژ','سه وجهی','تابلو','پل عابر','دیوارنگاره','لایت باکس','استند'];
