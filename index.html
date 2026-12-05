@@ -44,6 +44,8 @@ main{max-width:1240px;margin:-60px auto 40px;padding:0 max(3vw,12px);position:re
 .step h2 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--tq);color:#fff;display:grid;place-items:center;font-size:13px}
 label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+@media(max-width:760px){.three{grid-template-columns:1fr}}
 @media(max-width:480px){.two{grid-template-columns:1fr}}
 select,input[type=number]{font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
 select:disabled{opacity:.5}
@@ -122,8 +124,9 @@ input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px so
     </div>
     <div class="step wide">
       <h2><i>۵</i>فایل اکسل</h2>
-      <div class="two" style="max-width:640px">
+      <div class="three">
         <label class="f">فونت اکسل<select id="font"><option value="Tahoma">Tahoma</option><option value="B Nazanin">B Nazanin</option><option value="Arial">Arial</option></select></label>
+        <label class="f">ترتیب ردیف‌ها<select id="sortBy"><option value="code">بر اساس کد تابلو</option><option value="date">بر اساس تاریخ اکران (زودتر بالا)</option></select></label>
         <div class="checks" style="justify-content:flex-end"><label><input type="checkbox" id="addDir" checked> جهت مسیر آخر آدرس بیاید</label></div>
       </div>
     </div>
@@ -175,7 +178,7 @@ function todayJ(){ try{ const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn
 const isLeapJ=y=>[1,5,9,13,17,22,26,30].includes(y%33);
 const daysIn=(y,m)=>m<=6?31:(m<=11?30:(isLeapJ(y)?30:29));
 let saved={}; try{ saved=JSON.parse(localStorage.getItem('pirooz')||'{}'); }catch(e){}
-const save=()=>{ try{ localStorage.setItem('pirooz',JSON.stringify({from:getDate('from'),to:getDate('to'),pmode:$('pmode').value,pn:+$('pn').value||saved.pn,disc:$('disc').value,extra:extraV(),unit:$('unit').value,font:$('font').value,incFree:$('incFree').checked,incAsk:$('incAsk').checked,addDir:$('addDir').checked})); }catch(e){} };
+const save=()=>{ try{ localStorage.setItem('pirooz',JSON.stringify({from:getDate('from'),to:getDate('to'),pmode:$('pmode').value,pn:+$('pn').value||saved.pn,disc:$('disc').value,extra:extraV(),unit:$('unit').value,font:$('font').value,sortBy:$('sortBy').value,incFree:$('incFree').checked,incAsk:$('incAsk').checked,addDir:$('addDir').checked})); }catch(e){} };
 
 function setupDate(id,val){
   const [ds,ms,ys]=$(id).querySelectorAll('select'); const T=todayJ();
@@ -194,7 +197,7 @@ setupDate('from',saved.from||T0); setupDate('to',saved.to||plus3);
 if(saved.pmode) $('pmode').value=saved.pmode;
 if(saved.disc!=null) $('disc').value=saved.disc;
 if(saved.unit) $('unit').value=saved.unit;
-if(saved.font) $('font').value=saved.font;
+if(saved.font) $('font').value=saved.font; if(saved.sortBy) $('sortBy').value=saved.sortBy;
 ['incFree','incAsk','addDir'].forEach(k=>{ if(typeof saved[k]==='boolean') $(k).checked=saved[k]; });
 
 // مبلغ اضافه
@@ -234,7 +237,7 @@ function updPages(){
   $('phint').textContent=m==='all'?`کل فایل: ${faN(TP.length)} صفحه‌ی تابلو (از ${faN(NP)} صفحه) و ${faN(all.length)} تابلو`:`یعنی صفحه‌ی ${faN(a)} تا ${faN(b)} PDF — ${faN(c)} تابلو در این صفحه‌ها (صفحه‌های جلد و راهنما حساب نمی‌شوند)`;
 }
 $('pmode').onchange=refresh; $('pn').onchange=refresh;
-['incFree','incAsk','addDir','unit','font'].forEach(id=>$(id).addEventListener('change',refresh));
+['incFree','incAsk','addDir','unit','font','sortBy'].forEach(id=>$(id).addEventListener('change',refresh));
 
 // فایل
 async function takeFile(f){
@@ -273,8 +276,12 @@ function refresh(){
     if(r.st.kind==='free') return $('incFree').checked;
     if(r.st.kind==='ask') return $('incAsk').checked;
     return false;
-  }).sort((a,b)=>(+a.code)-(+b.code)).map(r=>({...r,on:!offs.has(r.code+'|'+r.page)}));
+  }).sort(sorter).map(r=>({...r,on:!offs.has(r.code+'|'+r.page)}));
   render();
+}
+function sorter(a,b){
+  if($('sortBy').value==='date'){ const k=r=>r.st.kind==='date'?r.st.key:(r.st.kind==='free'?0:99999999); const d=k(a)-k(b); if(d) return d; }
+  return (+a.code)-(+b.code);
 }
 function addrOf(r){ let a=standardize(r.addr); if($('addDir').checked && r.dir && !a.includes(r.dir)) a+='، '+r.dir; return a; }
 function render(){
@@ -302,16 +309,19 @@ $('dl').onclick=async()=>{
   hr.eachCell((c,i)=>{ c.font={name:FONT,size:12,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF00'}}; c.alignment={horizontal:'center',vertical:'middle'}; c.border={top:thin,bottom:thin,left:(i===1||i===8)?med:thin,right:thin}; });
   rows.forEach((r,idx)=>{
     const base=parsePrice(r.price); const p=priceOf(base);
-    const row=ws.addRow([idx+1, addrOf(r), isNaN(+r.code)?r.code:+r.code, r.type, parseSize(r.size), r.st.text, r.map||'', p, base==null?null:discOf(base)]);
+    const row=ws.addRow([idx+1, addrOf(r), isNaN(+r.code)?r.code:+r.code, r.type, parseSize(r.size), r.st.kind==='date'?r.st.key:r.st.text, r.map||'', p, base==null?null:discOf(base)]);
     row.height=20.4;
     row.eachCell({includeEmpty:true},(c,i)=>{
       c.font={name:FONT,size:i===2?11:(i>=8?9:(i===1?12:11)),bold:true};
       c.alignment={horizontal:i===2?'right':'center',vertical:'middle'};
       c.border={top:thin,bottom:thin,left:(i===1||i===8)?med:thin,right:thin};
+      if(i===6 && typeof c.value==='number') c.numFmt='0000"/"00"/"00';
       if(i>=8){ c.numFmt=numFmt; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFCDC9'}}; }
     });
     if(r.map){ const g=row.getCell(7); g.value={text:r.map,hyperlink:r.map}; g.font={name:FONT,size:10,color:{argb:'FF0563C1'},underline:true}; }
   });
+  ws.autoFilter={from:{row:1,column:1},to:{row:rows.length+1,column:9}};
+  ws.views=[{rightToLeft:true,state:'frozen',ySplit:1}];
   const buf=await wb.xlsx.writeBuffer();
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download=`تابلوها ${dtxt(getDate('from')).replace(/\//g,'-')} تا ${dtxt(getDate('to')).replace(/\//g,'-')}.xlsx`;
