@@ -8,7 +8,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>پیروز | استخراج تابلوهای تبلیغاتی</title>
+<title>pirouz | پیروز</title>
 <style>
 /* VOICE: ابزار کاری آرام و تمیز
    IDEA: «پیروز» ← فیروزه: سورمه‌ای عمیق با رگه‌ی فیروزه‌ای
@@ -19,8 +19,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 /* Yekan Bakh فونت تجاری است و همراه برنامه پخش نمی‌شود؛ اگر روی دستگاه نصب باشد استفاده می‌شود، وگرنه Tahoma */
-@font-face{font-family:"PiroozUI";src:local("Yekan Bakh"),local("YekanBakh"),local("YekanBakh-Regular"),local("Yekan Bakh FaNum"),local("YekanBakhFaNum-Regular"),local("Yekan Bakh Regular");font-weight:400}
-@font-face{font-family:"PiroozUI";src:local("Yekan Bakh Bold"),local("YekanBakh-Bold"),local("YekanBakhFaNum-Bold"),local("Yekan Bakh FaNum Bold");font-weight:700}
+@font-face{font-family:"PiroozUI";src:local("Damoon"),local("Damoon Regular"),local("Damoon-Regular"),local("DamoonFaNum"),local("Yekan Bakh"),local("YekanBakh"),local("YekanBakh-Regular"),local("Yekan Bakh FaNum"),local("YekanBakhFaNum-Regular"),local("Yekan Bakh Regular");font-weight:400}
+@font-face{font-family:"PiroozUI";src:local("Damoon Bold"),local("Damoon-Bold"),local("DamoonFaNum-Bold"),local("Yekan Bakh Bold"),local("YekanBakh-Bold"),local("YekanBakhFaNum-Bold"),local("Yekan Bakh FaNum Bold");font-weight:700}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "PiroozUI","Yekan Bakh","YekanBakh",Tahoma,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 button,input,select{font-family:"PiroozUI","Yekan Bakh","YekanBakh",Tahoma,"Segoe UI",Arial,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -30,11 +30,9 @@ button,input,select{font-family:"PiroozUI","Yekan Bakh","YekanBakh",Tahoma,"Sego
 <style>
 header{background:radial-gradient(120% 140% at 0% 0%,#1a3a7a 0%,var(--navy) 55%,#0a1638 100%);color:#fff;padding:26px max(5vw,16px) 84px;position:relative;overflow:hidden}
 header::after{content:"";position:absolute;inset:auto -10% -60px auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#14a99c55,transparent 65%)}
-.brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1;max-width:1240px;margin:0 auto}
-.brand svg{width:52px;height:52px;flex:none}
-.brand h1{margin:0;font-size:28px;line-height:1.2;letter-spacing:0}
-.brand h1 small{font-size:14px;font-weight:400;opacity:.7;margin-inline-start:8px}
-.brand p{margin:2px 0 0;opacity:.8;font-size:14px}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative;z-index:1;max-width:1240px;margin:0 auto}
+.brand .logo{height:60px;width:auto;color:#fff;direction:ltr}
+.brand p{margin:0;opacity:.8;font-size:14px}
 main{max-width:1240px;margin:-60px auto 40px;padding:0 max(3vw,12px);position:relative;z-index:2}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0b1a4018}
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-radius:16px 16px 0 0;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -75,8 +73,8 @@ input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:3px so
 </style>
 <header>
   <div class="brand">
-    <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="1" y="1" width="50" height="50" rx="14" fill="#14a99c"/><rect x="10" y="12" width="32" height="18" rx="3" fill="#fff"/><rect x="14" y="17" width="20" height="3" rx="1.5" fill="#0f1f4d"/><rect x="14" y="23" width="13" height="3" rx="1.5" fill="#0f1f4d"/><rect x="18" y="30" width="4" height="12" fill="#fff"/><rect x="30" y="30" width="4" height="12" fill="#fff"/></svg>
-    <div><h1>پیروز<small>Pirooz</small></h1><p>استخراج تابلوهای آزاد از لیست PDF و ساخت فایل اکسل</p></div>
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 2826 1026" role="img" aria-label="pirouz"><g transform="translate(0 811) scale(1 -1)"><g fill="currentColor"><path transform="translate(0 0)" d="M334 -10Q285 -10 244 9Q222 19 205 33V-205H54V486H207V452Q224 466 244 476Q285 496 334 496Q403 496 456.5 463.0Q510 430 540.5 373.0Q571 316 571.0 243.0Q571 170 540.5 113.0Q510 56 456.5 23.0Q403 -10 334 -10ZM306 128Q339 128 363.5 143.0Q388 158 402.0 184.0Q416 210 416 243Q416 277 402.0 303.0Q388 329 363.5 343.5Q339 358 307.0 358.0Q275 358 250.5 343.5Q226 329 212.0 303.0Q198 277 198 243Q198 210 211.5 184.0Q225 158 250.0 143.0Q275 128 306 128Z"/><path transform="translate(577 0)" d="M54 0V486H207V0Z"/><path transform="translate(820 0)" d="M54 0V486H207V449Q252 496 332 496Q367 496 393.5 485.5Q420 475 440 453L349 338Q339 349 324.0 355.0Q309 361 290 361Q252 361 229.5 337.5Q207 314 207 267V0Z"/><path transform="translate(1246 0)" d="M288 -11Q213 -11 152.5 22.5Q92 56 57.0 114.0Q22 172 22 244Q22 316 57.0 373.0Q92 430 152.0 463.5Q212 497 288 497Q364 497 424.0 464.0Q484 431 519.0 373.5Q554 316 554 244Q554 172 519.0 114.0Q484 56 424.0 22.5Q364 -11 288 -11ZM288 128Q321 128 346.0 142.5Q371 157 384.5 183.5Q398 210 398 244Q398 278 384.0 303.5Q370 329 345.5 343.5Q321 358 288 358Q256 358 231.0 343.5Q206 329 192.0 303.0Q178 277 178 243Q178 210 192.0 183.5Q206 157 231.0 142.5Q256 128 288 128Z"/><path transform="translate(1804 0)" d="M270 -11Q203 -11 151.5 16.5Q100 44 71.0 92.5Q42 141 42 204V486H195V206Q195 181 203.5 163.0Q212 145 229.0 135.0Q246 125 270 125Q304 125 324.0 146.5Q344 168 344 206V486H497V205Q497 141 468.0 92.5Q439 44 388.0 16.5Q337 -11 270 -11Z"/><path transform="translate(2325 0)" d="M23 0V90L236 358H41V486H453V397L239 128H447V0Z"/></g><path d="M708 796L816 661L708 526L600 661Z" fill="#14a99c"/></g></svg>
+    <p>پیروز · استخراج تابلوهای آزاد از لیست PDF و ساخت فایل اکسل</p>
   </div>
 </header>
 <main>
