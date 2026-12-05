@@ -13,13 +13,16 @@
 /* VOICE: ابزار کاری آرام و تمیز
    IDEA: «پیروز» ← فیروزه: سورمه‌ای عمیق با رگه‌ی فیروزه‌ای
    PICTURE: خود فرم و جدول
-   COLOUR and TYPE: سورمه‌ای #0f1f4d، فیروزه‌ای #14a99c، زرد سرستون مثل اکسل؛ Tahoma
+   COLOUR and TYPE: سورمه‌ای #0f1f4d، فیروزه‌ای #14a99c، زرد سرستون مثل اکسل؛ Yekan Bakh (در صورت نصب) و Tahoma
    LAYOUT: یک ستون، کارت‌های مرحله‌ای */
 :root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0a1330);--card:light-dark(#ffffff,#121d42);--ink:light-dark(#13203f,#e9eef9);--mut:light-dark(#5d6987,#9aa7c7);--line:light-dark(#dfe5ef,#26335e);--navy:#0f1f4d;--tq:#14a99c;--tq2:light-dark(#e3f6f4,#123b44);--yel:#ffe45c;--bad:#c0392b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Tahoma,"Segoe UI",Arial,sans-serif;overflow-x:clip}
-button,input,select{font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+/* Yekan Bakh فونت تجاری است و همراه برنامه پخش نمی‌شود؛ اگر روی دستگاه نصب باشد استفاده می‌شود، وگرنه Tahoma */
+@font-face{font-family:"PiroozUI";src:local("Yekan Bakh"),local("YekanBakh"),local("YekanBakh-Regular"),local("Yekan Bakh FaNum"),local("YekanBakhFaNum-Regular"),local("Yekan Bakh Regular");font-weight:400}
+@font-face{font-family:"PiroozUI";src:local("Yekan Bakh Bold"),local("YekanBakh-Bold"),local("YekanBakhFaNum-Bold"),local("Yekan Bakh FaNum Bold");font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "PiroozUI","Yekan Bakh","YekanBakh",Tahoma,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select{font-family:"PiroozUI","Yekan Bakh","YekanBakh",Tahoma,"Segoe UI",Arial,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

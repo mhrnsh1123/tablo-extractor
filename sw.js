@@ -1,5 +1,5 @@
 // نسخه را با هر تغییر فایل‌ها یکی بالا ببرید تا گوشی‌ها نسخه‌ی جدید را بگیرند
-const CACHE = 'tablo-v9';
+const CACHE = 'tablo-v10';
 const FILES = ['./','index.html','parser.js','manifest.webmanifest','lib/pdf.min.js','lib/pdf.worker.min.js','lib/exceljs.min.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
 self.addEventListener('install', e => {
   // cache:'reload' تا نسخه‌ی تازه از سرور گرفته شود، نه کپی قدیمی مرورگر
