@@ -1,6 +1,6 @@
 {
-  "name": "استخراج تابلوهای تبلیغاتی",
-  "short_name": "تابلوها",
+  "name": "پیروز - استخراج تابلوهای تبلیغاتی",
+  "short_name": "پیروز",
   "description": "استخراج تابلوهای آزاد از لیست PDF در یک بازه‌ی تاریخ و ساخت فایل اکسل",
   "lang": "fa",
   "dir": "rtl",
@@ -8,10 +8,25 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f7fb",
-  "theme_color": "#13265c",
+  "theme_color": "#0f1f4d",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
